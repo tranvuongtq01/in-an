@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hóa đơn dịch vụ</title>
+<style>
+  @page { size: A4 portrait; margin: 12mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e9e9e9; font-family: "Times New Roman", Times, serif; font-size: 14px; color: #000; }
+  .page { width: 210mm; min-height: 297mm; margin: 10px auto; background: #fff; padding: 12mm; }
+  .head { display: flex; align-items: center; gap: 14px; }
+  .head img { width: 90px; height: 90px; object-fit: contain; }
+  .head .name { font-weight: bold; font-size: 17px; line-height: 1.3; }
+  .head .addr { font-size: 13px; line-height: 1.35; }
+  h1 { text-align: center; font-size: 22px; margin: 22px 0 2px; }
+  .date { text-align: center; margin-bottom: 18px; }
+  .info { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 20px; margin-bottom: 8px; }
+  .info .full { grid-column: 1 / -1; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #000; padding: 5px 6px; vertical-align: middle; }
+  th { font-weight: normal; text-align: center; }
+  td.c { text-align: center; }
+  td.r { text-align: right; }
+  .sum { margin-top: 10px; margin-left: auto; width: 60%; }
+  .sum div { display: flex; justify-content: space-between; padding: 3px 0; }
+  .note { margin-top: 6px; }
+  .sign { display: flex; justify-content: space-between; text-align: center; margin-top: 28px; padding: 0 30px; }
+  .sign div { width: 30%; }
+  .sign .space { height: 90px; }
+  .toolbar { position: fixed; top: 10px; right: 10px; display: flex; gap: 8px; }
+  .toolbar button { font: 14px sans-serif; padding: 9px 16px; border: 0; border-radius: 6px; background: #0b6bcb; color: #fff; cursor: pointer; }
+  @media print {
+    body { background: #fff; }
+    .page { margin: 0; padding: 0; width: auto; min-height: 0; }
+    .toolbar { display: none; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<div class="toolbar"><button onclick="window.print()">In / Lưu PDF</button></div>
+
+<div class="page">
+  <div class="head">
+    <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+    <div>
+      <div class="name">CÔNG TY CỔ PHẦN PHÒNG KHÁM RĂNG HÀM<br>MẶT NHA KHOA GIA ĐÌNH</div>
+      <div class="addr">CS 1: Số 07 Nguyễn Như Uyên, KĐT Nam Trung Yên, Yên Hòa, Hà Nội<br>
+      CS 2: Số 20 Tô Hiến Thành, Hai Bà Trưng, Hà Nội</div>
+    </div>
+  </div>
+
+  <h1>HÓA ĐƠN DỊCH VỤ</h1>
+  <div class="date">Ngày: <span id="ngay"></span></div>
+
+  <div class="info">
+    <div>Tên Khách Hàng: <span id="ten"></span></div>
+    <div>SĐT: <span id="sdt"></span></div>
+    <div>Địa Chỉ: <span id="dc"></span></div>
+    <div>ID: <span id="id"></span></div>
+  </div>
+
+  <table>
+    <thead>
+      <tr><th style="width:8%">STT</th><th>Tên Dịch Vụ</th><th style="width:9%">ĐVT</th><th style="width:8%">SL</th><th style="width:17%">Đơn Giá</th><th style="width:19%">Thành Tiền</th></tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <div class="sum">
+    <div><span>Tổng tiền</span><b id="tong"></b></div>
+    <div><span>Số tiền thanh toán</span><span id="da"></span></div>
+    <div><span>Còn phải thanh toán</span><span id="no"></span></div>
+  </div>
+  <div class="note">Hẹn thanh toán: <span id="hen"></span></div>
+
+  <div class="sign">
+    <div>Khách hàng<div class="space"></div></div>
+    <div>Tư vấn<div class="space"></div></div>
+    <div>Kế toán<div class="space"></div></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  var p = new URLSearchParams(location.search);
+  var g = function (k) { return p.get(k) || ""; };
+  var fmt = function (n) {
+    var v = Number(String(n).replace(/[^\d.-]/g, ""));
+    return isNaN(v) || n === "" ? "" : v.toLocaleString("vi-VN");
+  };
+  var set = function (id, v) { document.getElementById(id).textContent = v; };
+
+  set("ngay", g("ngay")); set("ten", g("ten")); set("sdt", g("sdt"));
+  set("dc", g("dc")); set("id", g("id")); set("hen", g("hen"));
+  set("tong", fmt(g("tong"))); set("da", fmt(g("da"))); set("no", fmt(g("no")));
+
+  var sp = function (k) { return g(k) ? g(k).split("~") : []; };
+  var dv = sp("dv"), dvt = sp("dvt"), sl = sp("sl"), gia = sp("gia"), tt = sp("tt");
+  var tbody = document.getElementById("rows");
+
+  dv.forEach(function (name, i) {
+    var tr = document.createElement("tr");
+    var cells = [
+      [String(i + 1), "c"], [name, ""], [dvt[i] || "", "c"],
+      [sl[i] || "", "c"], [fmt(gia[i] || ""), "r"], [fmt(tt[i] || ""), "r"]
+    ];
+    cells.forEach(function (c) {
+      var td = document.createElement("td");
+      td.textContent = c[0];
+      if (c[1]) td.className = c[1];
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+})();
+</script>
+</body>
+</html>
