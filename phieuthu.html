@@ -66,9 +66,10 @@
 (function () {
   var p = new URLSearchParams(location.search);
   var g = function (k) { return p.get(k) || ""; };
-  var fmt = function (n) {
-    var v = Number(String(n).replace(/[^\d.-]/g, ""));
-    return isNaN(v) || n === "" ? "" : v.toLocaleString("vi-VN");
+  var fmt = function (s) {
+    var t = String(s == null ? "" : s).replace(/[^\d-]/g, "");
+    if (t === "" || t === "-") return "";
+    return Number(t).toLocaleString("vi-VN");
   };
   var set = function (id, v) { document.getElementById(id).textContent = v; };
 

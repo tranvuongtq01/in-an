@@ -22,9 +22,8 @@
   th { font-weight: normal; text-align: center; }
   td.c { text-align: center; }
   td.r { text-align: right; }
-  .sum { margin-top: 10px; margin-left: auto; width: 60%; }
-  .sum div { display: flex; justify-content: space-between; padding: 3px 0; }
-  .note { margin-top: 6px; }
+  .sum { margin-top: 12px; display: grid; grid-template-columns: 200px 1fr; row-gap: 6px; column-gap: 12px; }
+  .sum .v { text-align: left; }
   .sign { display: flex; justify-content: space-between; text-align: center; margin-top: 28px; padding: 0 30px; }
   .sign div { width: 30%; }
   .sign .space { height: 90px; }
@@ -69,11 +68,11 @@
   </table>
 
   <div class="sum">
-    <div><span>Tổng tiền</span><b id="tong"></b></div>
-    <div><span>Số tiền thanh toán</span><span id="da"></span></div>
-    <div><span>Còn phải thanh toán</span><span id="no"></span></div>
+    <div>Tổng tiền</div><div class="v"><b id="tong"></b></div>
+    <div>Số tiền thanh toán</div><div class="v" id="da"></div>
+    <div>Còn phải thanh toán</div><div class="v" id="no"></div>
+    <div>Hẹn thanh toán:</div><div class="v" id="hen"></div>
   </div>
-  <div class="note">Hẹn thanh toán: <span id="hen"></span></div>
 
   <div class="sign">
     <div>Khách hàng<div class="space"></div></div>
@@ -86,9 +85,13 @@
 (function () {
   var p = new URLSearchParams(location.search);
   var g = function (k) { return p.get(k) || ""; };
-  var fmt = function (n) {
-    var v = Number(String(n).replace(/[^\d.-]/g, ""));
-    return isNaN(v) || n === "" ? "" : v.toLocaleString("vi-VN");
+  var num = function (s) {
+    var t = String(s == null ? "" : s).replace(/[^\d-]/g, "");
+    return t === "" || t === "-" ? null : Number(t);
+  };
+  var fmt = function (s) {
+    var v = num(s);
+    return v === null ? "" : v.toLocaleString("vi-VN");
   };
   var set = function (id, v) { document.getElementById(id).textContent = v; };
 
@@ -99,12 +102,20 @@
   var sp = function (k) { return g(k) ? g(k).split("~") : []; };
   var dv = sp("dv"), dvt = sp("dvt"), sl = sp("sl"), gia = sp("gia"), tt = sp("tt");
   var tbody = document.getElementById("rows");
+  var thanhTien = function (i) {
+    var t = num(tt[i]);
+    if (t === null) {
+      var a = Number(String(sl[i] || "").replace(",", ".")), b = num(gia[i]);
+      t = (isNaN(a) || b === null) ? null : Math.round(a * b);
+    }
+    return t === null ? "" : t.toLocaleString("vi-VN");
+  };
 
   dv.forEach(function (name, i) {
     var tr = document.createElement("tr");
     var cells = [
       [String(i + 1), "c"], [name, ""], [dvt[i] || "", "c"],
-      [sl[i] || "", "c"], [fmt(gia[i] || ""), "r"], [fmt(tt[i] || ""), "r"]
+      [sl[i] || "", "c"], [fmt(gia[i]), "r"], [thanhTien(i), "r"]
     ];
     cells.forEach(function (c) {
       var td = document.createElement("td");
