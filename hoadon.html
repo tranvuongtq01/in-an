@@ -68,6 +68,7 @@
   </table>
 
   <div class="sum">
+    <div>Giảm giá:</div><div class="v" id="gg"></div>
     <div>Tổng tiền:</div><div class="v"><b id="tong"></b></div>
     <div>Số tiền thanh toán:</div><div class="v" id="da"></div>
     <div>Còn phải thanh toán:</div><div class="v" id="no"></div>
@@ -97,7 +98,7 @@
 
   set("ngay", g("ngay")); set("ten", g("ten")); set("sdt", g("sdt"));
   set("dc", g("dc")); set("id", g("id")); set("hen", g("hen"));
-  set("tong", fmt(g("tong"))); set("da", fmt(g("da"))); set("no", fmt(g("no")));
+  set("gg", fmt(g("gg")) || "0"); set("tong", fmt(g("tong"))); set("da", fmt(g("da"))); set("no", fmt(g("no")));
 
   var sp = function (k) { return g(k) ? g(k).split("~") : []; };
   var dv = sp("dv"), dvt = sp("dvt"), sl = sp("sl"), gia = sp("gia"), tt = sp("tt");
